@@ -2,10 +2,11 @@
 <html lang="zh-Hant-TW">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#850817">
+<meta name="color-scheme" content="only light"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="新春抽獎"><meta name="theme-color" content="#850817">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:">
 <title>金羊迎春｜梓官區漁會新春抽獎</title>
-<link rel="stylesheet" href="style.css"><link rel="icon" href="gift.svg">
+<link rel="stylesheet" href="style.css?v=2027m1"><link rel="icon" href="gift.svg">
 </head>
 <body>
 <svg style="position:absolute;width:0;height:0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -22,7 +23,7 @@
 <div class="scene" id="scene">
 <div id="art" aria-hidden="true"></div>
 <header><div class="brand"><svg><use href="#fish"/></svg>梓官區漁會</div>
-<nav><button id="names"><svg><use href="#people"/></svg>名單管理</button><button id="prizes"><svg><use href="#prize"/></svg>獎項設定</button><button id="records"><svg><use href="#history"/></svg>得獎紀錄</button></nav>
+<nav aria-label="抽獎管理"><button id="names"><svg><use href="#people"/></svg>名單管理</button><button id="prizes"><svg><use href="#prize"/></svg>獎項設定</button><button id="records"><svg><use href="#history"/></svg>得獎紀錄</button></nav>
 <div class="tools"><button id="sound" aria-label="開啟音效" title="開啟音效"><svg><use href="#mute"/></svg></button><button id="full" aria-label="全螢幕" title="全螢幕"><svg><use href="#expand"/></svg></button></div></header>
 <main>
 <div class="title"><div class="year"><i></i>2027<i></i></div>
@@ -36,5 +37,5 @@
 </main></div>
 <dialog id="panel" aria-labelledby="heading"><div class="head"><h2 id="heading"></h2><button id="close" aria-label="關閉">×</button></div><div id="content"></div><div id="error" role="alert"></div><div class="actions" id="actions"></div></dialog>
 <div id="toast" role="status" hidden></div>
-<script src="art.js"></script><script src="data.js"></script><script src="app.js"></script>
+<script src="art.js"></script><script src="data.js"></script><script src="app.js?v=2027m1"></script>
 </body></html>

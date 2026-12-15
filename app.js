@@ -21,7 +21,7 @@ function modal(title,html,buttons){
  for(const [label,fn,cls=''] of buttons){
   const b=document.createElement('button');b.className=cls;b.textContent=label;b.onclick=fn;$('actions').append(b)
  }
- if(!panel.open)panel.showModal();content.scrollTop=0;
+ if(!panel.open)panel.showModal();content.scrollTop=0; fitSheet();
 }
 const close=()=>panel.close(),err=m=>$('error').textContent=m;
 $('close').onclick=close;panel.onclose=()=>{content.replaceChildren();$('actions').replaceChildren()};
@@ -33,9 +33,9 @@ function loadNames(){
  const active=data.list.length>0;
  modal('匯入名單',`<p>名單只在此分頁處理，不會上傳。匯入 Excel 時會讀取第一張工作表。</p>
  <input type="file" id="file" accept=".xlsx,.csv,.txt,.tsv" hidden style="display:none">
- <button class="drop" id="browse">${icon('upload')} 選擇檔案或拖曳至此</button>
+ <button class="drop" id="browse">${icon('upload')} ${matchMedia("(max-width:800px), (pointer:coarse)").matches?"從手機選擇檔案":"選擇檔案或拖曳至此"}</button>
  <div class="hint">支援 .xlsx、.csv、.txt、.tsv，最大 10 MB</div>
- <label for="paste">或貼上名單</label><textarea id="paste" spellcheck="false" placeholder="每行一筆，也可直接從 Excel 複製多欄資料"></textarea>
+ <label for="paste">或貼上名單</label><textarea id="paste" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" placeholder="每行一筆，也可直接從 Excel 複製多欄資料"></textarea>
  <div class="hint" id="info">請選擇檔案或貼上文字。</div>`,[[active?'返回':'取消',active?manage:close],['預覽名單',()=>{try{const rows=$('paste').value.trim()?parseText($('paste').value):loaded;if(!rows.length)return err('請先選擇檔案或貼上名單。');preview(rows)}catch(e){err(e.message)}},'primary']]);
  let loaded=[],ticket=0;const input=$('file'),browse=$('browse'),paste=$('paste'),info=$('info');
  async function read(file){
@@ -88,7 +88,7 @@ function manage(){
 function clearAll(){modal('清除本次活動資料？','<p>此分頁的名單和開獎紀錄都會清除，清除後無法復原。</p>',[['取消',manage],...(data.logs.length?[['先匯出紀錄',download]]:[]),['確認清除',()=>{data=initial();save();close()},'primary']])}
 function prize(){
  modal('獎項設定',`<label for="title">本輪獎項名稱</label><input id="title" maxlength="30" value="${esc(data.prize)}">
- <label for="count">本輪抽出名額</label><input type="number" id="count" min="1" max="500" step="1" value="${data.count}">
+ <label for="count">本輪抽出名額</label><input type="number" inputmode="numeric" id="count" min="1" max="500" step="1" value="${data.count}">
  <div class="hint">${data.list.length?'剩餘 '+remaining().length+' 筆可抽。':''}每輪最多 500 名，已抽中的資料列會自動排除。</div>
  <label><input id="mask" type="checkbox" ${data.mask?'checked':''}>開獎與紀錄畫面遮蔽部分姓名或編號</label>
  <p>例如「王○明」。匯出的 CSV 會保留完整資料。</p>`,[['取消',close],['儲存設定',()=>{
@@ -132,3 +132,23 @@ if(!document.fullscreenEnabled)$('full').style.display='none';
 $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{notice('此瀏覽器目前無法進入全螢幕。')}};
 document.addEventListener('fullscreenchange',()=>{const label=document.fullscreenElement?'離開全螢幕':'全螢幕';$('full').title=label;$('full').setAttribute('aria-label',label)});
 render();
+
+// Keep the action row inside the visible area when a mobile keyboard opens.
+function fitSheet(){
+ const v=window.visualViewport;
+ if(!v||!panel.open)return;
+ panel.style.setProperty('--visible',v.height+'px');
+ panel.style.setProperty('--lift',Math.max(0,window.innerHeight-v.height-v.offsetTop)+'px');
+ const focus=document.activeElement;
+ if(content.contains(focus)&&focus.matches('input,textarea,select')){
+   requestAnimationFrame(()=>{
+     if(!focus.isConnected)return;
+     const f=focus.getBoundingClientRect(),c=content.getBoundingClientRect();
+     if(f.top<c.top+6)content.scrollTop+=f.top-c.top-8;
+     else if(f.bottom>c.bottom-6)content.scrollTop+=f.bottom-c.bottom+8;
+   });
+ }
+}
+window.visualViewport?.addEventListener('resize',fitSheet);
+window.visualViewport?.addEventListener('scroll',fitSheet);
+panel.addEventListener('focusin',fitSheet);
